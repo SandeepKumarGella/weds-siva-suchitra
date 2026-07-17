@@ -251,6 +251,8 @@ let isMusicPlaying = false;
 
 function initMusicPlayer() {
   const musicBtn = document.getElementById("btn-music-toggle");
+  const openBtn = document.getElementById("btn-open-invitation");
+  const overlay = document.getElementById("welcome-overlay");
   if (!musicBtn) return;
 
   // 1. Inject YouTube IFrame API script dynamically
@@ -277,11 +279,18 @@ function initMusicPlayer() {
       },
       events: {
         onReady: (event) => {
-          console.log("YouTube Player is ready (starting muted).");
-          event.target.mute();
-          event.target.playVideo();
-          // Initially show as playing (rotating 🎵) because it plays in the background
-          setMusicState(true);
+          console.log("YouTube Player is ready.");
+          // If the user already clicked "Open" before API was ready, play unmuted
+          if (overlay && overlay.classList.contains("fade-out")) {
+            event.target.unMute();
+            event.target.playVideo();
+            setMusicState(true);
+          } else {
+            // Otherwise, play muted in the background (waiting for click)
+            event.target.mute();
+            event.target.playVideo();
+            setMusicState(true);
+          }
         },
         onStateChange: (event) => {
           // If video starts playing, sync button state
@@ -350,6 +359,27 @@ function initMusicPlayer() {
       setMusicState(true);
     }
   });
+
+  // 5. Welcome cover overlay "OPEN INVITATION" button listener
+  if (openBtn && overlay) {
+    openBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      console.log("Open Invitation clicked - fading welcome cover overlay");
+
+      // Unmute and play the music out loud
+      if (ytPlayer && typeof ytPlayer.unMute === "function") {
+        ytPlayer.unMute();
+        ytPlayer.playVideo();
+        setMusicState(true);
+      }
+
+      // Add fade-out class to start the transition
+      overlay.classList.add("fade-out");
+
+      // Remove general body-level click/touchend listeners
+      removeInteractionListeners();
+    });
+  }
 
   function setMusicState(playing) {
     isMusicPlaying = playing;
