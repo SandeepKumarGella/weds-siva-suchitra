@@ -272,55 +272,66 @@ function initMusicPlayer() {
         controls: 0,
         showinfo: 0,
         rel: 0,
-        enablejsapi: 1
+        enablejsapi: 1,
+        mute: 1 // Start muted to bypass browser autoplay policies
       },
       events: {
         onReady: (event) => {
-          console.log("YouTube Player is ready.");
-          // Attempt autoplay (standard browsers usually block it until interaction)
+          console.log("YouTube Player is ready (starting muted).");
+          event.target.mute();
           event.target.playVideo();
-          
-          // Check player state to see if autoplay succeeded
-          setTimeout(() => {
-            if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1) {
-              setMusicState(true);
-            }
-          }, 1000);
+          // Initially show as playing (rotating 🎵) because it plays in the background
+          setMusicState(true);
         },
         onStateChange: (event) => {
-          // If video starts playing, update button state
+          // If video starts playing, sync button state
           if (event.data === YT.PlayerState.PLAYING) {
             setMusicState(true);
-          } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-            setMusicState(false);
           }
         }
       }
     });
   };
 
-  // 3. User interaction autoplay bypass
-  const startAutoplay = () => {
-    if (ytPlayer && typeof ytPlayer.playVideo === "function" && !isMusicPlaying) {
-      ytPlayer.playVideo();
-      // Remove listeners once attempt is made
-      document.removeEventListener("click", startAutoplay);
-      document.removeEventListener("touchstart", startAutoplay);
+  // 3. User interaction unmute (autoplay bypass)
+  const unmuteOnInteraction = () => {
+    if (ytPlayer && typeof ytPlayer.unMute === "function") {
+      ytPlayer.unMute();
+      ytPlayer.playVideo(); // Ensure it's active
+      setMusicState(true);
+      console.log("Audio unmuted via user interaction.");
+
+      // Remove interaction listeners
+      document.removeEventListener("click", unmuteOnInteraction);
+      document.removeEventListener("touchstart", unmuteOnInteraction);
     }
   };
 
-  document.addEventListener("click", startAutoplay);
-  document.addEventListener("touchstart", startAutoplay);
+  document.addEventListener("click", unmuteOnInteraction);
+  document.addEventListener("touchstart", unmuteOnInteraction);
 
   // 4. Music toggle button click listener
   musicBtn.addEventListener("click", (e) => {
-    e.stopPropagation(); // Avoid triggering body click
+    e.stopPropagation(); // Avoid triggering document click
     if (!ytPlayer || typeof ytPlayer.playVideo !== "function") return;
 
+    // Remove interaction listeners since user has manually engaged
+    document.removeEventListener("click", unmuteOnInteraction);
+    document.removeEventListener("touchstart", unmuteOnInteraction);
+
     if (isMusicPlaying) {
-      ytPlayer.pauseVideo();
-      setMusicState(false);
+      if (ytPlayer.isMuted && ytPlayer.isMuted()) {
+        // If it is playing but muted, unmute it instead of pausing
+        ytPlayer.unMute();
+        setMusicState(true);
+      } else {
+        // If it is playing audibly, pause it
+        ytPlayer.pauseVideo();
+        setMusicState(false);
+      }
     } else {
+      // If it is paused, unmute and play
+      if (ytPlayer.unMute) ytPlayer.unMute();
       ytPlayer.playVideo();
       setMusicState(true);
     }
