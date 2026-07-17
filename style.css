@@ -950,7 +950,7 @@ body {
 
 /* --- Section 9: Venue Details & Map --- */
 .venue-section {
-  padding: 3rem 1.5rem;
+  padding: 0rem 1.5rem 2rem;
   z-index: 2;
   text-align: center;
 }
