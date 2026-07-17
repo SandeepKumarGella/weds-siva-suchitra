@@ -1246,8 +1246,12 @@ body {
   font-size: 2.2rem;
   color: var(--maroon);
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
   letter-spacing: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .welcome-subtitle {
@@ -1294,4 +1298,21 @@ body {
 @keyframes bounce-note {
   0% { transform: translateY(0); }
   100% { transform: translateY(-4px); }
+}
+
+@media (max-width: 480px) {
+  .welcome-content {
+    padding: 2rem 1.5rem;
+    max-width: 90%;
+  }
+  .welcome-names {
+    font-size: 1.8rem !important;
+  }
+  .welcome-subtitle {
+    font-size: 0.75rem !important;
+  }
+  .open-invite-btn {
+    padding: 0.8rem 2rem;
+    font-size: 0.8rem;
+  }
 }
