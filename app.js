@@ -294,21 +294,36 @@ function initMusicPlayer() {
   };
 
   // 3. User interaction unmute (autoplay bypass)
+  const removeInteractionListeners = () => {
+    const events = ["click", "touchend"];
+    const targets = [window, document, document.querySelector(".invite-wrapper")];
+    targets.forEach(target => {
+      if (!target) return;
+      events.forEach(evt => {
+        target.removeEventListener(evt, unmuteOnInteraction);
+      });
+    });
+  };
+
   const unmuteOnInteraction = () => {
     if (ytPlayer && typeof ytPlayer.unMute === "function") {
       ytPlayer.unMute();
       ytPlayer.playVideo(); // Ensure it's active
       setMusicState(true);
       console.log("Audio unmuted via user interaction.");
-
-      // Remove interaction listeners
-      document.removeEventListener("click", unmuteOnInteraction);
-      document.removeEventListener("touchstart", unmuteOnInteraction);
+      removeInteractionListeners();
     }
   };
 
-  document.addEventListener("click", unmuteOnInteraction);
-  document.addEventListener("touchstart", unmuteOnInteraction);
+  // Bind interaction listeners on multiple levels for iOS compatibility
+  const events = ["click", "touchend"];
+  const targets = [window, document, document.querySelector(".invite-wrapper")];
+  targets.forEach(target => {
+    if (!target) return;
+    events.forEach(evt => {
+      target.addEventListener(evt, unmuteOnInteraction);
+    });
+  });
 
   // 4. Music toggle button click listener
   musicBtn.addEventListener("click", (e) => {
@@ -316,8 +331,7 @@ function initMusicPlayer() {
     if (!ytPlayer || typeof ytPlayer.playVideo !== "function") return;
 
     // Remove interaction listeners since user has manually engaged
-    document.removeEventListener("click", unmuteOnInteraction);
-    document.removeEventListener("touchstart", unmuteOnInteraction);
+    removeInteractionListeners();
 
     if (isMusicPlaying) {
       if (ytPlayer.isMuted && ytPlayer.isMuted()) {
