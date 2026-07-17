@@ -1,6 +1,6 @@
 // --- Configuration Settings ---
 const RSVP_PHONE_NUMBER = "919999999999"; // Replace with actual WhatsApp number (include country code, e.g., 91 for India)
-const WEDDING_TARGET_DATE = new Date("Aug 22, 2026 03:46:00").getTime();
+const WEDDING_TARGET_DATE = new Date("Aug 23, 2026 03:46:00").getTime();
 
 // --- Initialization ---
 function init() {
