@@ -10,6 +10,7 @@ function init() {
   initRSVPForm();
   initSharing();
   initScrollReveal();
+  initMusicPlayer();
 }
 
 if (document.readyState === "loading") {
@@ -242,4 +243,99 @@ function initScrollReveal() {
 
   // Initial trigger for visible components on load
   handleScrollAnimation();
+}
+
+// --- 6. Hidden YouTube Music Player & Autoplay Handler ---
+let ytPlayer = null;
+let isMusicPlaying = false;
+
+function initMusicPlayer() {
+  const musicBtn = document.getElementById("btn-music-toggle");
+  if (!musicBtn) return;
+
+  // 1. Inject YouTube IFrame API script dynamically
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  const firstScriptTag = document.getElementsByTagName("script")[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+  // 2. Global callback for YouTube API
+  window.onYouTubeIframeAPIReady = () => {
+    ytPlayer = new YT.Player("youtube-player", {
+      height: "0",
+      width: "0",
+      videoId: "DYcBV9OoAag",
+      playerVars: {
+        autoplay: 1,
+        loop: 1,
+        playlist: "DYcBV9OoAag",
+        controls: 0,
+        showinfo: 0,
+        rel: 0,
+        enablejsapi: 1
+      },
+      events: {
+        onReady: (event) => {
+          console.log("YouTube Player is ready.");
+          // Attempt autoplay (standard browsers usually block it until interaction)
+          event.target.playVideo();
+          
+          // Check player state to see if autoplay succeeded
+          setTimeout(() => {
+            if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1) {
+              setMusicState(true);
+            }
+          }, 1000);
+        },
+        onStateChange: (event) => {
+          // If video starts playing, update button state
+          if (event.data === YT.PlayerState.PLAYING) {
+            setMusicState(true);
+          } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+            setMusicState(false);
+          }
+        }
+      }
+    });
+  };
+
+  // 3. User interaction autoplay bypass
+  const startAutoplay = () => {
+    if (ytPlayer && typeof ytPlayer.playVideo === "function" && !isMusicPlaying) {
+      ytPlayer.playVideo();
+      // Remove listeners once attempt is made
+      document.removeEventListener("click", startAutoplay);
+      document.removeEventListener("touchstart", startAutoplay);
+    }
+  };
+
+  document.addEventListener("click", startAutoplay);
+  document.addEventListener("touchstart", startAutoplay);
+
+  // 4. Music toggle button click listener
+  musicBtn.addEventListener("click", (e) => {
+    e.stopPropagation(); // Avoid triggering body click
+    if (!ytPlayer || typeof ytPlayer.playVideo !== "function") return;
+
+    if (isMusicPlaying) {
+      ytPlayer.pauseVideo();
+      setMusicState(false);
+    } else {
+      ytPlayer.playVideo();
+      setMusicState(true);
+    }
+  });
+
+  function setMusicState(playing) {
+    isMusicPlaying = playing;
+    if (playing) {
+      musicBtn.classList.remove("paused");
+      musicBtn.classList.add("playing");
+      musicBtn.innerHTML = '<span class="music-icon">🎵</span>';
+    } else {
+      musicBtn.classList.remove("playing");
+      musicBtn.classList.add("paused");
+      musicBtn.innerHTML = '<span class="music-icon">🔇</span>';
+    }
+  }
 }

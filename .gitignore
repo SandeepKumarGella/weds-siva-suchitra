@@ -7,3 +7,5 @@ dist/
 *.png
 !public/*.png
 .gemini/
+
+.vercel

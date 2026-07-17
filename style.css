@@ -1135,3 +1135,49 @@ body {
     border-right: none;
   }
 }
+
+/* --- Floating Music Toggle Button --- */
+.music-toggle-btn {
+  position: fixed;
+  bottom: 24px;
+  right: calc(50% - 216px);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--maroon);
+  border: 1px solid var(--gold-metallic);
+  color: var(--white);
+  font-size: 1.15rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(107, 29, 47, 0.2);
+  z-index: 1000;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@media (max-width: 480px) {
+  .music-toggle-btn {
+    right: 20px;
+    bottom: 20px;
+  }
+}
+
+.music-toggle-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(107, 29, 47, 0.3);
+}
+
+.music-toggle-btn.playing {
+  animation: rotate-music 4s linear infinite;
+}
+
+@keyframes rotate-music {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.music-toggle-btn.paused {
+  opacity: 0.8;
+}

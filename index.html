@@ -278,6 +278,14 @@
   <!-- Toast Notification for Share fallback -->
   <div class="toast" id="toast-msg">Link copied to clipboard!</div>
 
+  <!-- Floating Music Toggle Button -->
+  <button id="btn-music-toggle" class="music-toggle-btn paused" aria-label="Toggle music">
+    <span class="music-icon">🎵</span>
+  </button>
+
+  <!-- Hidden YouTube Player Container -->
+  <div id="youtube-player" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; visibility: hidden;"></div>
+
   <!-- Main JavaScript File -->
   <script type="module" src="./app.js"></script>
 </body>
