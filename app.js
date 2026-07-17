@@ -275,7 +275,7 @@ function initMusicPlayer() {
         showinfo: 0,
         rel: 0,
         enablejsapi: 1,
-        start: 20, // Start the background song at 20 seconds
+        start: 5, // Start the background song at 5 seconds
         mute: 1 // Start muted to bypass browser autoplay policies
       },
       events: {
